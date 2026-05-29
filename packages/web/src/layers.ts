@@ -4,7 +4,7 @@ const SOURCE = "restrictions";
 const SOURCE_LAYER = "restrictions";
 
 // Layer IDs exposed for toggle logic
-export const TOLL_LAYER_IDS        = ["toll-hitbox",       "toll-explicit"]                                as const;
+export const TOLL_LAYER_IDS        = ["toll-hitbox",       "toll-special-bg", "toll-explicit"]           as const;
 export const CHAINS_LAYER_IDS      = ["chains-hitbox",     "chains-any"]                                  as const;
 export const FERRY_LAYER_IDS       = ["ferry-hitbox",      "ferry-car"]                                   as const;
 export const CAR_SHUTTLE_LAYER_IDS = ["car-shuttle-hitbox","car-shuttle-line"]                            as const;
@@ -104,6 +104,20 @@ export const overlayLayers: LayerSpecification[] = [
   },
 
   // ── Toll (cars) — only explicit. Conditional/ambiguous removed per user req ──
+
+  // Wide semi-transparent glow for roads requiring an EXTRA toll on top of a
+  // vignette (e.g. Brenner, Arlberg, Karawanken tunnels). Rendered first so
+  // the normal toll line sits on top and stays fully readable.
+  {
+    ...base, id: "toll-special-bg",
+    filter: ["==", ["get", "toll_special"], true],
+    paint: {
+      "line-color": "#c62828",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 5, 12, 12, 22],
+      "line-opacity": 0.18,
+      "line-blur": 4,
+    },
+  },
 
   {
     ...base, id: "toll-explicit",

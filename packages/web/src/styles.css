@@ -137,7 +137,33 @@ details.block > .block-body { padding-top: 6px; }
   border-radius: 2px;
   flex-shrink: 0;
 }
-.sw-toll-yes    { background: var(--toll-yes); }
+.sw-toll-yes     { background: var(--toll-yes); }
+/* Extra-toll swatch: wide soft glow behind a thin red line */
+.sw-toll-special {
+  position: relative;
+  background: transparent;
+  border: none;
+  height: 10px;
+}
+.sw-toll-special::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 1px;
+  background: var(--toll-yes);
+  border-radius: 4px;
+  opacity: 0.22;
+}
+.sw-toll-special::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 0;
+  right: 0;
+  height: 3px;
+  margin-top: -1.5px;
+  background: var(--toll-yes);
+  border-radius: 2px;
+}
 /* Toll booth: small circle swatch instead of a line */
 .sw-toll-point  {
   width: 12px;

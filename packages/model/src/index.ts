@@ -138,6 +138,12 @@ export interface TileProperties {
   ferry_car?: boolean;
   /** True for car-shuttle trains / tunnels (e.g. Eurotunnel, ROLA, Autozug). */
   car_shuttle?: boolean;
+  /**
+   * True when a toll road lies inside a vignette country — meaning the driver
+   * must pay BOTH a vignette AND this point-to-point toll (e.g. Brenner,
+   * Arlberg, Karawanken tunnels in Austria; Grand-Saint-Bernard in CH).
+   */
+  toll_special?: boolean;
 }
 
 export type OsmTags = Readonly<Record<string, string>>;
