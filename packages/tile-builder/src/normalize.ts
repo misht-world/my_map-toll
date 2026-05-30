@@ -309,9 +309,20 @@ try {
       }),
       ...(ferryOk      && { ferry_car:   true }),
       ...(carShuttleOk && { car_shuttle: true }),
-      // Flag toll roads inside vignette countries: extra charge on top of vignette.
+      // Flag toll roads that require payment ON TOP of a vignette.
+      // Plain toll=yes on a vignette-country road usually just means "vignette
+      // required" — that's not extra. We need a stronger signal:
+      //   • tunnel=yes + toll=yes  → physical toll tunnel (Brenner, Arlberg,
+      //                              Karawanken, Grand-Saint-Bernard, etc.)
+      //   • toll:motorcar=yes      → explicit per-car charge (A13 Brenner section)
+      //   • toll:motor_vehicle=yes → same, broader vehicle class
       ...(tollIncluded && toll.status === "explicit_yes"
-        && inVignetteCountry(feat.geometry) && { toll_special: true }),
+        && inVignetteCountry(feat.geometry)
+        && (  tags["tunnel"]              === "yes"
+           || tags["toll:motorcar"]       === "yes"
+           || tags["toll:motor_vehicle"]  === "yes"
+           )
+        && { toll_special: true }),
     };
 
     stdout.write(

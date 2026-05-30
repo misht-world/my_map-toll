@@ -105,17 +105,17 @@ export const overlayLayers: LayerSpecification[] = [
 
   // ── Toll (cars) — only explicit. Conditional/ambiguous removed per user req ──
 
-  // Wide semi-transparent glow for roads requiring an EXTRA toll on top of a
-  // vignette (e.g. Brenner, Arlberg, Karawanken tunnels). Rendered first so
-  // the normal toll line sits on top and stays fully readable.
+  // Amber casing for roads requiring an EXTRA toll on top of a vignette
+  // (e.g. Brenner, Arlberg & Karawanken tunnels in AT, Grand-Saint-Bernard
+  // in CH). Rendered first so the red toll line sits cleanly on top.
+  // Filter uses to-boolean so integer 1 (MVT bool encoding) also matches.
   {
     ...base, id: "toll-special-bg",
-    filter: ["==", ["get", "toll_special"], true],
+    filter: ["to-boolean", ["get", "toll_special"]],
     paint: {
-      "line-color": "#c62828",
-      "line-width": ["interpolate", ["linear"], ["zoom"], 5, 12, 12, 22],
-      "line-opacity": 0.18,
-      "line-blur": 4,
+      "line-color": "#ff8f00",
+      "line-width": ["interpolate", ["linear"], ["zoom"], 5, 6, 12, 11],
+      "line-opacity": 0.7,
     },
   },
 
