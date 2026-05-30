@@ -23,6 +23,7 @@ fi
 echo "[filter] single-pass osmium tags-filter"
 osmium tags-filter --overwrite -o "$OUT" "$IN" \
   w/toll \
+  w/toll:special \
   w/toll:motorcar \
   w/toll:motor_vehicle \
   w/toll:hgv \

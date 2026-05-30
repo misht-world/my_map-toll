@@ -57,45 +57,6 @@ const NON_CAR_HIGHWAYS = new Set([
   "proposed", "construction", "planned", "abandoned", "disused",
 ]);
 
-// [W, S, E, N] bboxes of countries where motorways require a vignette.
-// A toll=yes road inside these bboxes means the driver must pay BOTH a
-// vignette AND a separate point-to-point toll (e.g. Brenner / Arlberg /
-// Karawanken tunnels in AT, Grand-Saint-Bernard in CH, etc.).
-const VIGNETTE_BBOXES: [number, number, number, number][] = [
-  [ 9.5, 46.3, 17.2, 49.0], // AT
-  [ 5.9, 45.8, 10.5, 47.8], // CH
-  [12.1, 48.5, 18.9, 51.1], // CZ
-  [16.8, 47.7, 22.6, 49.6], // SK
-  [16.1, 45.7, 22.9, 48.6], // HU
-  [13.4, 45.4, 16.6, 46.9], // SI
-  [22.4, 41.2, 28.6, 44.2], // BG
-  [20.3, 43.6, 29.7, 48.3], // RO
-  [26.6, 45.4, 30.1, 48.5], // MD
-  [20.4, 40.9, 23.0, 42.4], // MK
-];
-
-/** Return a representative [lon, lat] from any GeoJSON geometry. */
-function geomMidpoint(geom: unknown): [number, number] | null {
-  const g = geom as { type?: string; coordinates?: unknown } | null;
-  if (!g?.type) return null;
-  if (g.type === "Point") return g.coordinates as [number, number];
-  if (g.type === "LineString") {
-    const c = g.coordinates as [number, number][];
-    return c[Math.floor(c.length / 2)] ?? null;
-  }
-  if (g.type === "MultiLineString") {
-    const flat = (g.coordinates as [number, number][][]).flat();
-    return flat[Math.floor(flat.length / 2)] ?? null;
-  }
-  return null;
-}
-
-function inVignetteCountry(geom: unknown): boolean {
-  const mid = geomMidpoint(geom);
-  if (!mid) return false;
-  return VIGNETTE_BBOXES.some(([w, s, e, n]) => mid[0] >= w && mid[0] <= e && mid[1] >= s && mid[1] <= n);
-}
-
 stderr.write("[normalize] starting…\n");
 
 try {
@@ -309,19 +270,10 @@ try {
       }),
       ...(ferryOk      && { ferry_car:   true }),
       ...(carShuttleOk && { car_shuttle: true }),
-      // Flag toll roads that require payment ON TOP of a vignette.
-      // Plain toll=yes on a vignette-country road usually just means "vignette
-      // required" — that's not extra. We need a stronger signal:
-      //   • tunnel=yes + toll=yes  → physical toll tunnel (Brenner, Arlberg,
-      //                              Karawanken, Grand-Saint-Bernard, etc.)
-      //   • toll:motorcar=yes      → explicit per-car charge (A13 Brenner section)
-      //   • toll:motor_vehicle=yes → same, broader vehicle class
-      ...(tollIncluded && toll.status === "explicit_yes"
-        && inVignetteCountry(feat.geometry)
-        && (  tags["tunnel"]              === "yes"
-           || tags["toll:motorcar"]       === "yes"
-           || tags["toll:motor_vehicle"]  === "yes"
-           )
+      // toll:special=* is the OSM tag for roads requiring a separate point-to-
+      // point charge ON TOP of a vignette (e.g. "A10 St. Michael – Flachau",
+      // "A13 Brenner", "A9 Bosruck", …). No bbox or tunnel heuristics needed.
+      ...(typeof tags["toll:special"] === "string" && tags["toll:special"] !== ""
         && { toll_special: true }),
     };
 
